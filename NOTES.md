@@ -50,26 +50,43 @@ there's no GitHub connector available), so none of this could be done automatica
 
 1. **Create the repo** `gnotesamsung7-hue/ru-safetoo` (public), and push these files to it.
    (One repo holds both the Android and desktop wrappers — see the Desktop section below.)
-2. **Generate a signing keystore** (one-time, keep it forever):
-   ```
-   keytool -genkeypair -v -keystore ru-safetoo-release.jks \
-     -alias ru-safetoo -keyalg RSA -keysize 2048 -validity 10000
-   ```
-   You'll be prompted for a store password and a key password — write both down somewhere
-   safe along with the `.jks` file itself. **If you lose this file or its passwords, you
-   cannot update the app in place — everyone would have to uninstall and reinstall it, and
-   any future app that reuses this signing identity would need the same file.**
+2. **Signing keystore — already generated for you.** Since this laptop has no local Java/
+   `keytool`, I generated the keystore in this sandbox on your behalf and sent it to you
+   once as a file (alias `ru-safetoo`, RSA 2048, 10000-day validity). Save it at
+   `Documents\Secrets\ru-safetoo\ru-safetoo.jks` on your **personal** laptop (not the XP
+   laptop, not OneDrive/cloud-synced), along with a `secrets.txt` in that same folder holding
+   the store/key password I gave you. Add a line to `Documents\Secrets\README.txt` noting
+   it's there, and copy the folder to your USB backup. **If you lose this file or its
+   password, you cannot update the app in place** — everyone would have to uninstall and
+   reinstall it, and any future app reusing this signing identity would need the same file.
+   I've deleted my own copies of the keystore and password from this sandbox after sending
+   them to you, per your secrets-handling convention — they only exist in what I sent you.
 3. **Add these GitHub Secrets** (repo → Settings → Secrets and variables → Actions → New
-   repository secret):
-   - `KEYSTORE_BASE64` — run `base64 -w0 ru-safetoo-release.jks` and paste the output
-   - `KEYSTORE_PASSWORD` — the store password you chose above
-   - `KEY_ALIAS` — `ru-safetoo` (or whatever alias you used)
-   - `KEY_PASSWORD` — the key password you chose above
+   repository secret) using the values from the file I sent you:
+   - `KEYSTORE_BASE64` — the base64 text I included
+   - `KEYSTORE_PASSWORD` — the shared store/key password I included
+   - `KEY_ALIAS` — `ru-safetoo`
+   - `KEY_PASSWORD` — same value as `KEYSTORE_PASSWORD` (PKCS12 keystores use one password
+     for both)
    - (`GITHUB_TOKEN` is automatic, nothing to add)
 4. **Push to `main`** (or run the workflow manually from the Actions tab) — this triggers
    the build. Once it goes green, the release and the QR link both become live.
 5. Print `www/qr-card.html` (open it in a browser, Print → Save as PDF / A5) for a physical
    handout, or open `www/qr-download.png` directly to share digitally.
+
+### CI fix log
+
+- **Build #1 failed** at "Set up Android SDK" (`android-actions/setup-android@v3`) with
+  `Warning: Failed to find package 'tools'` / `Error: The process '.../sdkmanager' failed
+  with exit code 1`. Root cause: Google retired the legacy standalone `tools` SDK package
+  years ago, but that action's bundled installer still hardcodes a request for it, so the
+  step now always fails on a fresh runner, regardless of retries.
+  **Fix applied:** removed that action from `build.yml` entirely. `ubuntu-latest` runners
+  already ship a working Android SDK at `/usr/local/lib/android/sdk` (visible in the failed
+  log's own path) — the workflow now just accepts licenses and installs the three specific
+  packages the build actually needs (`platform-tools`, `platforms;android-34`,
+  `build-tools;34.0.0`) directly via the `sdkmanager` already on that runner's `PATH`. No
+  other step changed. Push this updated `build.yml` and re-run.
 
 ## Android — verified from this session (and what couldn't be)
 
