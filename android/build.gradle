@@ -9,12 +9,9 @@ buildscript {
     }
 }
 
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
+// Project repositories are declared once, in settings.gradle (dependencyResolutionManagement).
+// Don't add an allprojects { repositories { ... } } block here — settings.gradle uses
+// FAIL_ON_PROJECT_REPOS, so Gradle treats a second declaration as a build error.
 
 task clean(type: Delete) {
     delete rootProject.buildDir

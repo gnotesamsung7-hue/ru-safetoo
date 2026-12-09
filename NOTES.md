@@ -102,7 +102,18 @@ there's no GitHub connector available), so none of this could be done automatica
   My search only looked 2 folders deep, and `sdkmanager` sits 3 deep
   (`latest` → `bin` → `sdkmanager`). **Fix applied:** the step now uses that known path
   `cmdline-tools/latest/bin/sdkmanager` directly, and only falls back to a (now 3-deep,
-  file-or-symlink) search if it isn't there. Push this updated `build.yml` and re-run.
+  file-or-symlink) search if it isn't there.
+
+- **Build #4 got past SDK setup** and failed in "Build signed release APK" with
+  `Build was configured to prefer settings repositories over project repositories but
+  repository 'Google' was added by build file 'build.gradle'`. Cause: repositories were
+  declared twice — once in `android/settings.gradle` (with `FAIL_ON_PROJECT_REPOS`, which
+  forbids any other declaration) and again in an `allprojects { repositories {...} }` block
+  in `android/build.gradle`. **Fix applied:** removed the `allprojects` block from
+  `android/build.gradle`; `settings.gradle` is now the only place repositories are declared.
+  (The `buildscript { repositories }` block stays — that one is for loading the Android/
+  Kotlin plugins and is allowed.) This change is in `android/build.gradle`, not the
+  workflow file.
 
 ## Android — verified from this session (and what couldn't be)
 
