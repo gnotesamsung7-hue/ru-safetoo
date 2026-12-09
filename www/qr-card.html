@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>RU-SAFETOO — download card</title>
+<style>
+  @page { size: A5; margin: 0; }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; width:148mm; height:210mm; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:#F2F4F7; color:#12161C; display:flex; align-items:center; justify-content:center;
+  }
+  .card{ width:120mm; text-align:center; }
+  .lens{ width:28mm; height:28mm; margin:0 auto 6mm; }
+  h1{ font-size:9mm; margin:0 0 2mm; letter-spacing:.02em; }
+  .sub{ font-size:4mm; color:#5B6573; margin:0 0 10mm; letter-spacing:.03em; text-transform:uppercase; }
+  .qr{ width:60mm; height:60mm; margin:0 auto 8mm; border:2mm solid #fff; box-shadow:0 0 0 1px #D7DEE6; }
+  .instructions{ font-size:4.2mm; color:#12161C; line-height:1.6; margin:0 0 4mm; }
+  .url{ font-size:3mm; color:#5B6573; word-break:break-all; margin-top:6mm; }
+  .version{ font-size:3.4mm; color:#1456C4; font-weight:700; margin-top:2mm; }
+  @media print {
+    body{ background:#fff; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <svg class="lens" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14.5" fill="none" stroke="#1456C4" stroke-width="2"/>
+      <circle cx="16" cy="16" r="6.5" fill="#1456C4"/>
+      <circle cx="16" cy="16" r="2" fill="#F2F4F7"/>
+    </svg>
+    <h1>RU-SAFETOO</h1>
+    <div class="sub">XP Power Philippines · Safety Console</div>
+    <img class="qr" src="qr-download.png" alt="QR code to download RU-SAFETOO">
+    <p class="instructions">Scan with your phone's camera to download and install the Safety Champion app.</p>
+    <div class="version">Always installs the latest version</div>
+    <div class="url">https://github.com/gnotesamsung7-hue/ru-safetoo/releases/latest/download/ru-safetoo.apk</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">RU-SAFETOO</string>
+
+    <!-- The published Claude artifact this app wraps. Shared Checklist / Incident / Observation
+         data only syncs when this is loaded live — see NOTES.md before changing it. -->
+    <string name="artifact_url">https://claude.ai/artifact/A2zUKdFSri4xnsFRXQ8Bzt</string>
+
+    <!-- Must exactly match the asset name the GitHub Actions workflow uploads to the
+         "latest" release — the in-app QR and qr-card.html both point here. -->
+    <string name="download_url">https://github.com/gnotesamsung7-hue/ru-safetoo/releases/latest/download/ru-safetoo.apk</string>
+
+    <string name="action_reload">Reload</string>
+    <string name="action_share">Share app</string>
+    <string name="action_about">About / QR</string>
+    <string name="share_title">Share RU-SAFETOO</string>
+    <string name="offline_title">No connection</string>
+</resources>
