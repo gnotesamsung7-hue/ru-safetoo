@@ -1,0 +1,55 @@
+name: Build RU-SAFETOO Windows installer
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/build-desktop.yml'
+  workflow_dispatch: {}
+
+concurrency:
+  # Shared with build.yml (Android) so the two never race updating the same "latest" release.
+  group: release-latest
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm install
+
+      - name: Build Windows installer
+        working-directory: desktop
+        run: npm run dist
+
+      - name: Rename installer for release
+        shell: bash
+        run: cp desktop/dist/ru-safetoo-setup.exe ru-safetoo-setup.exe
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ru-safetoo-windows-installer
+          path: ru-safetoo-setup.exe
+
+      - name: Publish to "latest" GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: RU-SAFETOO — latest build
+          body: Automatically built from the latest push to main. This release's assets are what the in-app QR code, qr-card.html, and the Windows installer link point to.
+          make_latest: true
+          files: ru-safetoo-setup.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
