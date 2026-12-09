@@ -1,25 +1,25 @@
-# RU-SAFETOO — Android app notes
+# RU-SAFETOO — app notes
 
 ## What this is
 
-A thin native Android wrapper (single `WebView` Activity) around the **live RU-SAFETOO
-Claude artifact**, not a bundled offline copy of the app.
+Two thin native wrappers — one Android (`android/`), one Windows desktop (`desktop/`) —
+around the **live RU-SAFETOO Claude artifact**. Neither bundles an offline copy of the app.
 
 **Why:** RU-SAFETOO's Checklist, Incident Report, and Safety & Sustainability Observation
-tabs all share data across every Safety Champion's phone through the Claude artifact
+tabs all share data across every Safety Champion's device through the Claude artifact
 platform's `window.claude.use("db")` capability. That capability only exists when the page
 is actually served from `claude.ai` — it is not a generic web API. A bundled offline `.html`
 copy would still render, but `window.claude` would be `undefined`, so the app would silently
-fall back to local-only mode and nothing would sync between phones. This was a deliberate
-trade-off discussed with Mark: the app needs internet access to load and sync, in exchange
-for keeping the shared tracking that was the whole point of building the Checklist/Incident/
-Observation tabs.
+fall back to local-only mode and nothing would sync between devices. This was a deliberate
+trade-off discussed with Mark for both wrappers: they need internet access to load and sync,
+in exchange for keeping the shared tracking that was the whole point of building the
+Checklist/Incident/Observation tabs.
 
 If a real offline-first version is ever wanted, the `db`/`user` calls in the artifact's
 `<script>` would need to be replaced with a real backend (e.g. Firebase/Firestore with its
 own project and credentials) — that's a separate, bigger piece of work, not done here.
 
-## Key facts
+## Android — key facts
 
 | | |
 |---|---|
@@ -43,12 +43,13 @@ own project and credentials) — that's a separate, bigger piece of work, not do
   APK on every push to `main` and publishes it to a GitHub Release tagged `latest`, as an
   asset literally named `ru-safetoo.apk` — that exact name is what makes the QR link work.
 
-## What's NOT done yet (needs you)
+## Android — what's NOT done yet (needs you)
 
 This session has no GitHub access configured (the `gh` CLI token here is invalid, and
 there's no GitHub connector available), so none of this could be done automatically:
 
 1. **Create the repo** `gnotesamsung7-hue/ru-safetoo` (public), and push these files to it.
+   (One repo holds both the Android and desktop wrappers — see the Desktop section below.)
 2. **Generate a signing keystore** (one-time, keep it forever):
    ```
    keytool -genkeypair -v -keystore ru-safetoo-release.jks \
@@ -70,7 +71,7 @@ there's no GitHub connector available), so none of this could be done automatica
 5. Print `www/qr-card.html` (open it in a browser, Print → Save as PDF / A5) for a physical
    handout, or open `www/qr-download.png` directly to share digitally.
 
-## Verified from this session (and what couldn't be)
+## Android — verified from this session (and what couldn't be)
 
 - All XML resource files are well-formed; the GitHub Actions YAML parses correctly.
 - The Kotlin source was reviewed by hand (every `R.id.*` / `R.layout.*` / `R.string.*` /
@@ -82,7 +83,7 @@ there's no GitHub connector available), so none of this could be done automatica
   green — if it fails, send Mark the Actions log and it can be fixed from there), the app
   running on a real phone, and the in-app QR/About dialog on-device.
 
-## Bumping the version for a future change
+## Android — bumping the version for a future change
 
 Edit `android/app/build.gradle`:
 ```
@@ -91,3 +92,39 @@ versionName "1.0.1"  // whatever's appropriate
 ```
 That's the only place it needs to change — the splash screen and the About dialog both read
 it from `BuildConfig.VERSION_NAME` at runtime.
+
+## Desktop (Windows) — key facts
+
+| | |
+|---|---|
+| Platform | Windows only (Mac/Linux declined for now — ask if you want them added later) |
+| Folder | `desktop/` — an Electron app, same "thin wrapper around the live artifact" architecture as Android |
+| Signing | **Unsigned by design** — no Apple/Windows certificate needed or used. Windows SmartScreen will show a "Windows protected your PC" warning on first run; clicking "More info" → "Run anyway" installs it. This is normal and expected for unsigned internal tools. |
+| App version | `desktop/package.json` → `"version"` — the *only* place to bump it (Electron reads it automatically for both the installer and the in-app About dialog) |
+| Installer download link | `https://github.com/gnotesamsung7-hue/ru-safetoo/releases/latest/download/ru-safetoo-setup.exe` |
+| External links (OMS Safety Hub, Observation Form) | Open in the user's real default browser, not a second app window |
+
+## Desktop — what's NOT done yet (needs you)
+
+Much lighter than Android — no signing secrets to generate at all:
+
+1. Same repo as Android (`gnotesamsung7-hue/ru-safetoo`) — nothing extra to create.
+2. **Push to `main`** (or run "Build RU-SAFETOO Windows installer" manually from the Actions
+   tab) — `.github/workflows/build-desktop.yml` builds the installer on a `windows-latest`
+   runner and publishes `ru-safetoo-setup.exe` to the same `latest` release the Android
+   workflow uses. The two workflows share a `concurrency` group so they can't race each
+   other updating that release at the same time.
+3. Once it goes green, share the releases page (Help → Check for latest version in the app
+   also opens it): `https://github.com/gnotesamsung7-hue/ru-safetoo/releases/latest`
+
+## Desktop — verified from this session (and what couldn't be)
+
+- `package.json` is valid JSON; `main.js` passed `node --check` (syntax only — Electron
+  itself was not installed or run in this sandbox, to avoid a large, pointless download here
+  when the real build only matters on the GitHub Actions Windows runner).
+- The workflow YAML parses correctly, and shares a `concurrency` group with the Android
+  workflow so simultaneous pushes can't corrupt the shared `latest` release.
+- External-link handling (`setWindowOpenHandler`, `will-navigate` guard) was reviewed by hand
+  against the artifact's actual header links (OMS Safety Hub, Observation Form).
+- **Not tested:** the actual `electron-builder` build and the installer on a real Windows
+  machine (needs the Actions run to go green — send the log if it fails).

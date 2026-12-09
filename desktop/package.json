@@ -1,0 +1,41 @@
+{
+  "name": "ru-safetoo-desktop",
+  "version": "1.0.0",
+  "description": "RU-SAFETOO safety console — desktop app for XP Power Philippines Safety Champions",
+  "main": "src/main.js",
+  "author": "XP Power Philippines",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^31.3.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.xppower.rusafetoo.desktop",
+    "productName": "RU-SAFETOO",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "ru-safetoo-setup.exe"
+    }
+  }
+}
