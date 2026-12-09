@@ -86,7 +86,23 @@ there's no GitHub connector available), so none of this could be done automatica
   log's own path) — the workflow now just accepts licenses and installs the three specific
   packages the build actually needs (`platform-tools`, `platforms;android-34`,
   `build-tools;34.0.0`) directly via the `sdkmanager` already on that runner's `PATH`. No
-  other step changed. Push this updated `build.yml` and re-run.
+  other step changed.
+
+- **Build #2 failed** at the new step with `sdkmanager: command not found` — the
+  preinstalled `sdkmanager` on `ubuntu-latest` turned out not to be on `PATH` after all (the
+  first failed run's own log showed it being invoked by full path, not by name, which should
+  have been the tell). **Fix applied:** the step now locates `sdkmanager` itself by searching
+  under `$ANDROID_SDK_ROOT/cmdline-tools` (falling back to `$ANDROID_HOME`, then the known
+  default `/usr/local/lib/android/sdk`) and calls it by its full path, instead of assuming
+  it's on `PATH`. If this location ever changes on GitHub's runner image, the step prints
+  what it found under the SDK root before failing, so a future fix is a quick log read.
+
+- **Build #3 failed** with "Could not find sdkmanager" — but the diagnostic listing it
+  printed showed exactly where it is: `/usr/local/lib/android/sdk/cmdline-tools/latest/bin/`.
+  My search only looked 2 folders deep, and `sdkmanager` sits 3 deep
+  (`latest` → `bin` → `sdkmanager`). **Fix applied:** the step now uses that known path
+  `cmdline-tools/latest/bin/sdkmanager` directly, and only falls back to a (now 3-deep,
+  file-or-symlink) search if it isn't there. Push this updated `build.yml` and re-run.
 
 ## Android — verified from this session (and what couldn't be)
 
