@@ -41,7 +41,11 @@ jobs:
       - name: Ensure required Android SDK packages are installed
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -maxdepth 2 -type f -name sdkmanager | sort -V | tail -1)
+          # Normal location is cmdline-tools/latest/bin/sdkmanager (3 levels below cmdline-tools).
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -name sdkmanager \( -type f -o -type l \) | sort -V | tail -1)
+          fi
           if [ -z "$SDKMANAGER" ]; then
             echo "Could not find sdkmanager under $SDK_ROOT/cmdline-tools" >&2
             find "$SDK_ROOT" -maxdepth 3 >&2
