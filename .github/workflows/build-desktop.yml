@@ -8,6 +8,10 @@ on:
       - '.github/workflows/build-desktop.yml'
   workflow_dispatch: {}
 
+permissions:
+  # Needed so the workflow can create/update the "latest" GitHub Release.
+  contents: write
+
 concurrency:
   # Shared with build.yml (Android) so the two never race updating the same "latest" release.
   group: release-latest
