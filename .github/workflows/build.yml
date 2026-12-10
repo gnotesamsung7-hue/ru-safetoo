@@ -63,7 +63,9 @@ jobs:
       - name: Build signed release APK
         working-directory: android
         env:
-          KEYSTORE_PATH: app/release.keystore
+          # Absolute path: app/build.gradle resolves a relative path from the android/app/
+          # folder, which turned "app/release.keystore" into android/app/app/release.keystore.
+          KEYSTORE_PATH: ${{ github.workspace }}/android/app/release.keystore
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
