@@ -115,6 +115,13 @@ there's no GitHub connector available), so none of this could be done automatica
   Kotlin plugins and is allowed.) This change is in `android/build.gradle`, not the
   workflow file.
 
+- **Build #5 compiled the whole app** and failed only at the signing check:
+  `Keystore file '.../android/app/app/release.keystore' not found`. Cause: the workflow
+  passed `KEYSTORE_PATH=app/release.keystore` (relative), but `app/build.gradle` resolves
+  relative paths from the `android/app/` folder, doubling the `app/`. **Fix applied:**
+  `build.yml` now passes the absolute path
+  `${{ github.workspace }}/android/app/release.keystore`. Only `build.yml` changed.
+
 ## Android — verified from this session (and what couldn't be)
 
 - All XML resource files are well-formed; the GitHub Actions YAML parses correctly.
