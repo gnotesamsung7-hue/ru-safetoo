@@ -122,6 +122,20 @@ there's no GitHub connector available), so none of this could be done automatica
   `build.yml` now passes the absolute path
   `${{ github.workspace }}/android/app/release.keystore`. Only `build.yml` changed.
 
+- **Build #6 built and signed the APK** (2.25 MB, kept as the run's artifact) and failed
+  only at the last step, "Publish to latest GitHub Release": `Resource not accessible by
+  integration`. Cause: the repo's default `GITHUB_TOKEN` is read-only, so it can't create a
+  release. **Fix applied:** both workflows now declare `permissions: contents: write`.
+
+## Desktop CI fix log
+
+- **Windows build #1 failed** in "Build Windows installer". Cause (reproduced locally):
+  electron-builder rejects `desktop/build/icon.ico` with `image ... must be at least
+  256x256` — the original `.ico` only contained a 16×16 image. **Fix applied:**
+  regenerated `icon.ico` from `icon-master-1024.png` with 16–256px sizes; the same local
+  electron-builder run then gets past icon checks. Plus the same
+  `permissions: contents: write` fix as Android.
+
 ## Android — verified from this session (and what couldn't be)
 
 - All XML resource files are well-formed; the GitHub Actions YAML parses correctly.
